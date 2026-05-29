@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which AI Stock Are You?</title>
+<meta name="description" content="7 questions. Find out which AI stock matches your personality. $NVDA, $AMD, $GOOGL, $PLTR, $TSMC and more.">
+<meta property="og:title" content="Which AI Stock Are You?">
+<meta property="og:description" content="7 questions. Find out which AI stock matches your personality.">
+<meta property="og:url" content="https://platobougas.github.io/which-ai-stock">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://platobougas.github.io/which-ai-stock/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Which AI Stock Are You?">
+<meta name="twitter:description" content="7 questions. Find out which AI stock matches your personality.">
+<meta name="twitter:image" content="https://platobougas.github.io/which-ai-stock/preview.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1612;
+    --surface: #221e19;
+    --surface2: #2a2520;
+    --border: #3a3530;
+    --cream: #f0e8d8;
+    --cream-dim: #b8a990;
+    --accent: #c9a96e;
+    --accent-warm: #d4b483;
+    --text: #ede4d4;
+    --text-dim: #8a7d6a;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(201,169,110,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 80%, rgba(180,140,80,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 580px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* SPLASH */
+  #splash {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .splash-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.2s;
+  }
+
+  .splash-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 8vw, 58px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--cream);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.4s;
+  }
+
+  .splash-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .splash-sub {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    max-width: 380px;
+    margin: 0 auto 48px;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.6s;
+  }
+
+  .btn-start {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    padding: 16px 44px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.8s;
+  }
+
+  .btn-start:hover {
+    background: var(--accent-warm);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(201,169,110,0.25);
+  }
+
+  .ticker-strip {
+    margin-top: 56px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 1s;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+  }
+
+  .ticker-inner {
+    display: flex;
+    gap: 20px;
+    animation: scrollTicker 20s linear infinite;
+    width: max-content;
+  }
+
+  .ticker-item {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .ticker-item span {
+    color: var(--accent);
+    margin-right: 6px;
+  }
+
+  @keyframes scrollTicker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* QUIZ */
+  #quiz { display: none; }
+
+  .progress-bar-wrap {
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeIn 0.4s ease forwards;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .progress-track {
+    height: 2px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    margin-bottom: 20px;
+  }
+
+  .question-number {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards 0.1s;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 26px);
+    font-weight: 600;
+    color: var(--cream);
+    line-height: 1.35;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards 0.2s;
+  }
+
+  .answers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .answer-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    opacity: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .answer-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,169,110,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .answer-btn:hover {
+    border-color: var(--accent);
+    color: var(--cream);
+    transform: translateX(4px);
+  }
+
+  .answer-btn:hover::before { opacity: 1; }
+
+  .answer-btn.selected {
+    border-color: var(--accent);
+    background: var(--surface2);
+    color: var(--cream);
+    animation: selectPulse 0.3s ease;
+  }
+
+  .answer-btn.selected::before { opacity: 1; }
+
+  .answer-letter {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-align: center;
+    line-height: 22px;
+    margin-right: 12px;
+    color: var(--text-dim);
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .answer-btn.selected .answer-letter,
+  .answer-btn:hover .answer-letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  .answer-btn-inner {
+    display: flex;
+    align-items: center;
+  }
+
+  @keyframes selectPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.01); }
+    100% { transform: scale(1); }
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  .btn-next {
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    padding: 14px 32px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .btn-next.visible {
+    opacity: 1;
+    pointer-events: all;
+    animation: fadeIn 0.3s ease forwards;
+  }
+
+  .btn-next:hover {
+    background: var(--accent-warm);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(201,169,110,0.2);
+  }
+
+  /* RESULT */
+  #result { display: none; text-align: center; }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 52px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(201,169,110,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .result-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.2s;
+  }
+
+  .result-ticker {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(64px, 15vw, 96px);
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1;
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: tickerReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.4s;
+    letter-spacing: -2px;
+  }
+
+  .result-company {
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 400;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.7s;
+  }
+
+  .result-divider {
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+    margin: 0 auto 32px;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 0.9s;
+  }
+
+  .result-personality {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(16px, 3vw, 20px);
+    font-style: italic;
+    color: var(--cream-dim);
+    line-height: 1.6;
+    max-width: 420px;
+    margin: 0 auto 36px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 1s;
+  }
+
+  .analyst-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 10px 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 1.2s;
+    margin-bottom: 40px;
+  }
+
+  .analyst-badge::before {
+    content: '◆';
+    font-size: 8px;
+  }
+
+  .btn-retake {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 12px 28px;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 1.4s;
+  }
+
+  .btn-retake:hover {
+    border-color: var(--accent);
+    color: var(--cream);
+  }
+
+  @keyframes tickerReveal {
+    0% { opacity: 0; transform: translateY(30px) scale(0.9); filter: blur(8px); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+
+  @keyframes fadeUp {
+    0% { opacity: 0; transform: translateY(16px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  /* SLIDE TRANSITIONS */
+  .slide-out {
+    animation: slideOut 0.35s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  .slide-in {
+    animation: slideIn 0.4s cubic-bezier(0, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes slideOut {
+    0% { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(-32px); }
+  }
+
+  @keyframes slideIn {
+    0% { opacity: 0; transform: translateX(32px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    top: -10px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg) translateX(var(--drift)); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- SPLASH -->
+  <div id="splash">
+    <div class="splash-eyebrow">The AI Era · Market Edition</div>
+    <h1 class="splash-title">Which AI stock<br><em>are you?</em></h1>
+    <p class="splash-sub">7 questions. No market knowledge required. Find out which chip, infrastructure, or AI play matches your personality.</p>
+    <button class="btn-start" onclick="startQuiz()">Find out →</button>
+    <div class="ticker-strip">
+      <div class="ticker-inner" id="tickerInner"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz">
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span id="progressLabel">Question 1 of 7</span>
+        <span id="progressPct">14%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 14%"></div>
+      </div>
+    </div>
+
+    <div id="questionWrap">
+      <div class="question-card" id="questionCard">
+        <div class="question-number" id="questionNumber">Question 1</div>
+        <div class="question-text" id="questionText"></div>
+      </div>
+      <div class="answers" id="answersWrap"></div>
+      <div class="nav-row">
+        <button class="btn-next" id="btnNext" onclick="nextQuestion()">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="result-card" id="resultCard">
+      <div class="result-eyebrow">You are</div>
+      <div class="result-ticker" id="resultTicker"></div>
+      <div class="result-company" id="resultCompany"></div>
+      <div class="result-divider"></div>
+      <div class="result-personality" id="resultPersonality"></div>
+      <div class="analyst-badge" id="analystBadge"></div>
+      <br>
+      <button class="btn-retake" onclick="retake()">Take it again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const stocks = {
+  NVDA: {
+    company: "Nvidia Corporation",
+    personality: "You never had a setback — that word simply isn't in your vocabulary. You were building for years before the world caught up. Now you're the most important presence in every room, steady, foundational, and still accelerating. The hype is real. So is the substance.",
+    analyst: "Strong Buy · Irreplaceable Infrastructure",
+    color: "#76b900"
+  },
+  AMD: {
+    company: "Advanced Micro Devices",
+    personality: "Always the underdog narrative, always punching up. Scrappy and resilient, perpetually compared to someone else — but you keep closing the gap. You're not afraid to expand into new territory, and people are starting to take you seriously.",
+    analyst: "Buy · The Comeback Architecture",
+    color: "#ed1c24"
+  },
+  GOOGL: {
+    company: "Alphabet Inc.",
+    personality: "Universally liked and somehow compatible with everyone. Happy, capable, no real enemies. You adapted smoothly when everything changed and made it look effortless. People just enjoy working with you — and you've earned that.",
+    analyst: "Strong Buy · Frictionless Excellence",
+    color: "#4285f4"
+  },
+  PLTR: {
+    company: "Palantir Technologies",
+    personality: "Paranoid, intense, and not for everyone — but the people who get you are obsessed. You operate in places others don't go, ask questions others won't ask, and the government quietly needs you more than they'll admit.",
+    analyst: "Buy · Quietly Essential",
+    color: "#7f52ff"
+  },
+  AVGO: {
+    company: "Broadcom Inc.",
+    personality: "Quiet compounder. No drama, no hype, just relentless execution and a portfolio that somehow works together. You acquire well, integrate better, and while everyone else is talking, you're just printing.",
+    analyst: "Strong Buy · Silent Operator",
+    color: "#cc0000"
+  },
+  TSMC: {
+    company: "Taiwan Semiconductor",
+    personality: "You ARE the supply chain. Irreplaceable, geopolitically complicated, and foundational to everything. Everyone needs you but nobody fully controls you. Quietly one of the most powerful entities in existence.",
+    analyst: "Strong Buy · The World's Foundry",
+    color: "#1a5276"
+  },
+  ARM: {
+    company: "Arm Holdings",
+    personality: "You're in everything but nobody sees your name. The architecture the whole world built on. Foundational, invisible, indispensable — and deeply misunderstood in terms of just how essential you actually are.",
+    analyst: "Buy · The Invisible Foundation",
+    color: "#0091bd"
+  },
+  CRWV: {
+    company: "CoreWeave Inc.",
+    personality: "Brand new energy. Everyone's watching to see if the hype is real. High ceiling, unproven track record, but the backing is serious and the potential is undeniable. You walked into the room and immediately had people's attention.",
+    analyst: "Speculative Buy · High Upside, Open Question",
+    color: "#ff6b35"
+  },
+  MU: {
+    company: "Micron Technology",
+    personality: "Cyclical, misunderstood, and deeply underappreciated. You're essential to everything but nobody thinks about you until you're gone. Boom, bust, boom, bust — and still standing every time.",
+    analyst: "Buy · The Unsung Engine",
+    color: "#c41e3a"
+  },
+  INTC: {
+    company: "Intel Corporation",
+    personality: "You used to run everything. Literally everything. Then you got comfortable, missed every major shift, and watched upstarts eat your lunch. The younger generation sometimes forgets your name. Now you're in full rebuild mode — and the verdict is still out.",
+    analyst: "Hold · Rebuilding From Greatness",
+    color: "#0071c5"
+  },
+  SNDK: {
+    company: "SanDisk (WD)",
+    personality: "Reliable, unglamorous, gets the job done. You're not at the flashy table but the flashy table needs you. Been through every cycle, never the star of the show, and completely fine with that.",
+    analyst: "Hold · Dependable Infrastructure",
+    color: "#e60000"
+  },
+  STX: {
+    company: "Seagate Technology",
+    personality: "Old reliable. You've seen every hype cycle, every crash, every reinvention — and you're still here. Not exciting. Not trending. But you've outlasted plenty of flashier names and you'll outlast more.",
+    analyst: "Hold · The Quiet Survivor",
+    color: "#00a651"
+  }
+};
+
+const questions = [
+  {
+    text: "How do you handle a setback?",
+    answers: [
+      { text: "Rebuild quietly, don't make noise about it", stocks: { AMD: 2, INTC: 2 } },
+      { text: "It's cyclical — you've been here before", stocks: { MU: 2, STX: 2, SNDK: 1 } },
+      { text: "You've structured yourself to rarely face one", stocks: { TSMC: 2, AVGO: 2 } },
+      { text: "Setback? You're still figuring out what success looks like", stocks: { CRWV: 2 } },
+      { text: "What's a setback? That word isn't in your vocabulary", stocks: { NVDA: 3 } }
+    ]
+  },
+  {
+    text: "Do you need people to know your name?",
+    answers: [
+      { text: "Yes — recognition matters to you", stocks: { NVDA: 2, CRWV: 2, GOOGL: 1 } },
+      { text: "No — you're fine being the backbone", stocks: { ARM: 2, TSMC: 2, SNDK: 1 } },
+      { text: "You used to. The younger generation sometimes forgets your name now", stocks: { INTC: 3, STX: 2 } },
+      { text: "Your fans know you — that's enough", stocks: { PLTR: 2, AMD: 1 } }
+    ]
+  },
+  {
+    text: "How would you describe your energy?",
+    answers: [
+      { text: "Calm, collected, measured — always", stocks: { AVGO: 2, TSMC: 2, GOOGL: 2 } },
+      { text: "Your mood shifts with the environment", stocks: { MU: 2, CRWV: 2, INTC: 1 } },
+      { text: "Paranoid, intense, not for everyone", stocks: { PLTR: 3 } },
+      { text: "Electric — people feel it when you walk in", stocks: { NVDA: 3, AMD: 1 } }
+    ]
+  },
+  {
+    text: "Do you prefer specializing or being a jack of all trades?",
+    answers: [
+      { text: "One deep thing — world class at it", stocks: { NVDA: 2, TSMC: 2, ARM: 2, PLTR: 1 } },
+      { text: "Jack of all trades — genuinely good across domains", stocks: { AVGO: 2, GOOGL: 2 } },
+      { text: "Trying to learn new things and expand", stocks: { AMD: 2, INTC: 2, CRWV: 1 } },
+      { text: "Still figuring out your lane honestly", stocks: { MU: 1, SNDK: 1, STX: 1 } }
+    ]
+  },
+  {
+    text: "What's your long term outlook on yourself?",
+    answers: [
+      { text: "Steady, foundational — not going anywhere", stocks: { NVDA: 2, TSMC: 2, ARM: 2 } },
+      { text: "Ceiling unknown, still finding out", stocks: { CRWV: 3, AMD: 2 } },
+      { text: "Predictable, compounding, reliable", stocks: { AVGO: 2, STX: 2, SNDK: 2 } },
+      { text: "Uncertain — but the bones are good", stocks: { INTC: 2, MU: 2 } }
+    ]
+  },
+  {
+    text: "How long have you been in the spotlight?",
+    answers: [
+      { text: "Decades — you've earned your position", stocks: { TSMC: 2, INTC: 1, STX: 2, SNDK: 2 } },
+      { text: "You grinded in obscurity, then suddenly blew up", stocks: { NVDA: 2, AMD: 2 } },
+      { text: "Just walked in — everyone's watching", stocks: { CRWV: 3 } },
+      { text: "Known, but still misread by most people", stocks: { PLTR: 2, MU: 2, ARM: 2, GOOGL: 1 } }
+    ]
+  },
+  {
+    text: "What do people get wrong about you?",
+    answers: [
+      { text: "They think you're just hype", stocks: { MU: 2, SNDK: 2, CRWV: 1 } },
+      { text: "They underestimate how essential you are", stocks: { TSMC: 2, ARM: 2, AVGO: 1 } },
+      { text: "They forget you used to be great", stocks: { INTC: 2, STX: 2 } },
+      { text: "They don't fully understand what you do", stocks: { PLTR: 2, ARM: 1 } },
+      { text: "Nothing — you're pretty readable", stocks: { NVDA: 1, GOOGL: 2, AMD: 1 } }
+    ]
+  }
+];
+
+let currentQ = 0;
+let scores = {};
+let selectedAnswer = null;
+
+Object.keys(stocks).forEach(s => scores[s] = 0);
+
+function buildTicker() {
+  const tickers = Object.keys(stocks);
+  const doubled = [...tickers, ...tickers];
+  const inner = document.getElementById('tickerInner');
+  doubled.forEach(t => {
+    const item = document.createElement('div');
+    item.className = 'ticker-item';
+    item.innerHTML = `<span>$${t}</span>${stocks[t].company.split(' ')[0]}`;
+    inner.appendChild(item);
+  });
+}
+
+function startQuiz() {
+  document.getElementById('splash').style.display = 'none';
+  const quiz = document.getElementById('quiz');
+  quiz.style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion(animate = false) {
+  const q = questions[currentQ];
+  const pct = Math.round(((currentQ + 1) / questions.length) * 100);
+
+  document.getElementById('progressLabel').textContent = `Question ${currentQ + 1} of ${questions.length}`;
+  document.getElementById('progressPct').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+  document.getElementById('questionNumber').textContent = `Question ${currentQ + 1}`;
+  document.getElementById('questionText').textContent = q.text;
+
+  const wrap = document.getElementById('answersWrap');
+  wrap.innerHTML = '';
+  selectedAnswer = null;
+  document.getElementById('btnNext').classList.remove('visible');
+
+  const letters = ['A','B','C','D','E'];
+  q.answers.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<div class="answer-btn-inner"><span class="answer-letter">${letters[i]}</span>${ans.text}</div>`;
+    btn.style.animationDelay = `${0.1 + i * 0.07}s`;
+    btn.style.animation = `fadeUp 0.4s ease forwards ${0.1 + i * 0.07}s`;
+    btn.onclick = () => selectAnswer(i, btn);
+    wrap.appendChild(btn);
+  });
+
+  // Reset question card animations
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp 0.4s ease forwards';
+
+  const qnum = document.getElementById('questionNumber');
+  const qtxt = document.getElementById('questionText');
+  [qnum, qtxt].forEach(el => {
+    el.style.animation = 'none';
+    el.offsetHeight;
+  });
+  qnum.style.animation = 'fadeUp 0.5s ease forwards 0.1s';
+  qnum.style.opacity = '0';
+  qtxt.style.animation = 'fadeUp 0.5s ease forwards 0.2s';
+  qtxt.style.opacity = '0';
+}
+
+function selectAnswer(idx, btn) {
+  document.querySelectorAll('.answer-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedAnswer = idx;
+  document.getElementById('btnNext').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (selectedAnswer === null) return;
+
+  // Score
+  const ans = questions[currentQ].answers[selectedAnswer];
+  Object.entries(ans.stocks).forEach(([s, pts]) => {
+    scores[s] += pts;
+  });
+
+  if (currentQ < questions.length - 1) {
+    const wrap = document.getElementById('questionWrap');
+    wrap.classList.add('slide-out');
+    setTimeout(() => {
+      wrap.classList.remove('slide-out');
+      currentQ++;
+      renderQuestion();
+      wrap.classList.add('slide-in');
+      setTimeout(() => wrap.classList.remove('slide-in'), 400);
+    }, 300);
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+  const result = document.getElementById('result');
+  result.style.display = 'block';
+
+  // Find winner
+  const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  const stock = stocks[winner];
+
+  document.getElementById('resultTicker').textContent = `$${winner}`;
+  document.getElementById('resultCompany').textContent = stock.company;
+  document.getElementById('resultPersonality').textContent = stock.personality;
+  document.getElementById('analystBadge').textContent = stock.analyst;
+
+  // Confetti
+  setTimeout(() => launchConfetti(stock.color), 500);
+}
+
+function launchConfetti(primaryColor) {
+  const colors = [primaryColor, '#c9a96e', '#f0e8d8', '#ffffff', '#d4b483'];
+  const count = 120;
+
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      const x = Math.random() * 100;
+      const drift = (Math.random() - 0.5) * 200;
+      const duration = 2.5 + Math.random() * 2;
+      const size = 6 + Math.random() * 8;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const shapes = ['2px', '50%', '0'];
+
+      piece.style.cssText = `
+        left: ${x}vw;
+        width: ${size}px;
+        height: ${size}px;
+        background: ${color};
+        border-radius: ${shapes[Math.floor(Math.random() * shapes.length)]};
+        animation-duration: ${duration}s;
+        --drift: ${drift}px;
+        opacity: 0.9;
+      `;
+
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), duration * 1000 + 100);
+    }, i * 18);
+  }
+}
+
+function retake() {
+  scores = {};
+  Object.keys(stocks).forEach(s => scores[s] = 0);
+  currentQ = 0;
+  selectedAnswer = null;
+
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderQuestion();
+}
+
+buildTicker();
+</script>
+</body>
+</html>
